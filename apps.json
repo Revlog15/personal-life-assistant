@@ -19,6 +19,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "3.0.0",
+          "buildVersion": "32",
+          "date": "2026-12-01",
+          "localizedDescription": "feat(ui): revamp entire app UI to Flat Design 2D per DESIGN.md (v3.0.0)",
+          "downloadURL": "https://github.com/Revlog15/personal-life-assistant/releases/download/v3.0.0/PLAApp-3.0.0.ipa",
+          "size": 3756559,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "2.6.1",
           "buildVersion": "30",
           "date": "2026-11-28",
@@ -118,7 +127,7 @@
           "minOSVersion": "17.0"
         }
       ],
-      "downloadURL": "https://github.com/Revlog15/personal-life-assistant/releases/download/v2.6.1/PLAApp-2.6.1.ipa"
+      "downloadURL": "https://github.com/Revlog15/personal-life-assistant/releases/download/v3.0.0/PLAApp-3.0.0.ipa"
     }
   ],
   "news": []
