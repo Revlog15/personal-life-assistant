@@ -44,13 +44,23 @@ struct QuickAddNaturalBar: View {
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 12)
                     .frame(minHeight: 34)
-                    .background(PLATokens.Colors.primaryBlue, in: Capsule())
-                    .buttonStyle(.plain)
+                    .background(
+                        RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                            .fill(PLATokens.Colors.primaryBlue)
+                    )
+                    .buttonStyle(PLAFlatButtonStyle())
                 }
             }
-            .padding(.horizontal, 14)
-            .frame(minHeight: 46)
-            .background(PLATokens.Colors.surface, in: Capsule())
+            .padding(.horizontal, 12)
+            .frame(minHeight: 48)
+            .background(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .fill(PLATokens.Colors.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .stroke(canSubmit ? PLATokens.Colors.accent : PLATokens.Colors.border, lineWidth: canSubmit ? 1.5 : 1)
+            )
 
             if canSubmit {
                 ScrollView(.horizontal, showsIndicators: false) {

@@ -39,14 +39,8 @@ struct LaunchSplashView: View {
                             .tracking(5.0)
                             .foregroundStyle(Self.crownGold)
 
-                        Capsule()
-                            .fill(
-                                LinearGradient(
-                                    colors: [Self.crownGold, Self.capeCrimson],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
+                        Rectangle()
+                            .fill(Self.crownGold)
                             .frame(width: 44, height: 2)
                     }
                     .opacity(taglineVisible ? 1 : 0)
@@ -58,18 +52,12 @@ struct LaunchSplashView: View {
 
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule()
-                            .fill(Color.white.opacity(0.14))
+                        Rectangle()
+                            .fill(Color.white.opacity(0.16))
 
-                        Capsule()
-                            .fill(
-                                LinearGradient(
-                                    colors: [Self.crownGold, Self.capeCrimson],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .frame(width: max(8, geo.size.width * loadingProgress))
+                        Rectangle()
+                            .fill(Self.crownGold)
+                            .frame(width: max(6, geo.size.width * loadingProgress))
                     }
                 }
                 .frame(width: 148, height: 3)

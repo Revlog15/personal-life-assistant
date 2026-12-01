@@ -1,7 +1,7 @@
 import SwiftUI
 import PLACore
 
-// MARK: - Core Flat Content Surfaces & Layout Primitives
+// MARK: - Core Flat 2D Content Surfaces & Layout Primitives (DESIGN.md)
 
 /// Adapts between horizontal side-by-side and vertical stacking automatically for Dynamic Type up to AX3 (PRD §13.2).
 struct AdaptiveKeyValueRow<Leading: View, Trailing: View>: View {
@@ -28,18 +28,25 @@ struct AdaptiveKeyValueRow<Leading: View, Trailing: View>: View {
     }
 }
 
-/// Calm flat content surface (pure white on soft porcelain canvas in Light Mode; deep slate with hairline rim in Dark Mode).
-/// Never nests inside another card; relies on clean canvas contrast rather than noisy borders.
+/// Tactile flat press feedback (DESIGN.md: subtle opacity shift + -1px press, zero outer glow).
+struct PLAFlatButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.84 : 1.0)
+            .offset(y: configuration.isPressed ? -1 : 0)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+/// Crisp 2D flat content surface with consistent 1pt structural border and sharp geometric corners (zero shadow, zero blur).
 struct PLACard<Content: View>: View {
     var padding: CGFloat = PLATokens.Spacing.lg
-    var cornerRadius: CGFloat = PLATokens.Radius.lg
+    var cornerRadius: CGFloat = PLATokens.Radius.md
     private let content: Content
-
-    @Environment(\.colorScheme) private var colorScheme
 
     init(
         padding: CGFloat = PLATokens.Spacing.lg,
-        cornerRadius: CGFloat = PLATokens.Radius.lg,
+        cornerRadius: CGFloat = PLATokens.Radius.md,
         @ViewBuilder content: () -> Content
     ) {
         self.padding = padding
@@ -55,20 +62,16 @@ struct PLACard<Content: View>: View {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(PLATokens.Colors.surface)
             )
-            .overlay {
-                if colorScheme == .dark {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .stroke(PLATokens.Colors.hairline, lineWidth: 0.75)
-                }
-            }
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .stroke(PLATokens.Colors.border, lineWidth: 1)
+            )
     }
 }
 
-/// Single clean surface grouping related list rows with subtle inset hairlines (eliminates border-per-row card noise).
+/// Flat grouped list container with 1pt outer border and crisp horizontal row dividers.
 struct PLAGroupList<Content: View>: View {
     private let content: Content
-
-    @Environment(\.colorScheme) private var colorScheme
 
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
@@ -82,31 +85,29 @@ struct PLAGroupList<Content: View>: View {
         .padding(.vertical, PLATokens.Spacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: PLATokens.Radius.lg, style: .continuous)
+            RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
                 .fill(PLATokens.Colors.surface)
         )
-        .overlay {
-            if colorScheme == .dark {
-                RoundedRectangle(cornerRadius: PLATokens.Radius.lg, style: .continuous)
-                    .stroke(PLATokens.Colors.hairline, lineWidth: 0.75)
-            }
-        }
+        .overlay(
+            RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
+                .stroke(PLATokens.Colors.border, lineWidth: 1)
+        )
     }
 }
 
-/// Delicate 0.5pt inset separator between grouped rows inside `PLAGroupList`.
+/// Crisp 1pt horizontal separator between grouped rows inside `PLAGroupList`.
 struct PLAInsetDivider: View {
     var leadingInset: CGFloat = 0
 
     var body: some View {
         Rectangle()
             .fill(PLATokens.Colors.hairline)
-            .frame(height: 0.75)
+            .frame(height: 1)
             .padding(.leading, leadingInset)
     }
 }
 
-/// Clean section heading without eyebrows or kickers; optional trailing action meets 44pt tap height.
+/// Clean section heading with tight bold typography; optional trailing action meets 44pt tap height.
 struct PLASectionHeader: View {
     let title: String
     var actionTitle: String? = nil
@@ -116,6 +117,7 @@ struct PLASectionHeader: View {
         HStack(alignment: .center) {
             Text(title)
                 .font(.headline.weight(.bold))
+                .tracking(-0.2)
                 .foregroundStyle(PLATokens.Colors.textPrimary)
             Spacer(minLength: PLATokens.Spacing.sm)
             if let actionTitle, let action {
@@ -128,7 +130,7 @@ struct PLASectionHeader: View {
     }
 }
 
-/// Consistent top screen header shared across all 4 tabs (single bold title, zero eyebrow clutter, optional trailing controls).
+/// Consistent flat top screen header across all 4 tabs (tight bold H1 typography + crisp optional controls).
 struct PLAScreenHeader<Trailing: View>: View {
     let title: String
     private let trailing: Trailing
@@ -142,6 +144,7 @@ struct PLAScreenHeader<Trailing: View>: View {
         HStack(alignment: .center, spacing: PLATokens.Spacing.sm) {
             Text(title)
                 .font(.title.weight(.bold))
+                .tracking(-0.5)
                 .foregroundStyle(PLATokens.Colors.textPrimary)
             Spacer(minLength: PLATokens.Spacing.sm)
             trailing
@@ -150,41 +153,9 @@ struct PLAScreenHeader<Trailing: View>: View {
     }
 }
 
-// MARK: - Liquid Glass Chrome (Floating Dock, Translucent Segment Capsule & Header Pill Controls)
+// MARK: - Flat Geometric Controls, Segmented Bar, Buttons & Anchored Navigation
 
-/// Reusable Liquid Glass capsule background modifier (iOS 17+ native `.ultraThinMaterial` + specular white rim).
-private struct PLALiquidGlassChrome: ViewModifier {
-    var elevated: Bool = false
-    @Environment(\.colorScheme) private var colorScheme
-
-    func body(content: Content) -> some View {
-        content
-            .background(.ultraThinMaterial, in: Capsule())
-            .background(PLATokens.Colors.glassTint, in: Capsule())
-            .overlay(
-                Capsule()
-                    .stroke(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(colorScheme == .dark ? 0.28 : 0.92),
-                                Color.white.opacity(colorScheme == .dark ? 0.06 : 0.22)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
-            )
-            .shadow(
-                color: elevated ? Color.black.opacity(colorScheme == .dark ? 0.42 : 0.12) : .clear,
-                radius: elevated ? 18 : 0,
-                x: 0,
-                y: elevated ? 8 : 0
-            )
-    }
-}
-
-/// Compact circular Liquid Glass action button for top bar controls (44x44pt minimum touch target).
+/// Crisp 44x44pt flat bordered icon button (2pt corners, 1pt stroke, zero blur/shadow).
 struct PLALiquidGlassIconButton: View {
     let systemImage: String
     let accessibilityLabel: String
@@ -196,14 +167,21 @@ struct PLALiquidGlassIconButton: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(PLATokens.Colors.textPrimary)
                 .frame(width: PLATokens.minTouchTarget, height: PLATokens.minTouchTarget)
-                .modifier(PLALiquidGlassChrome(elevated: false))
+                .background(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .fill(PLATokens.Colors.surface)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .stroke(PLATokens.Colors.border, lineWidth: 1)
+                )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PLAFlatButtonStyle())
         .accessibilityLabel(accessibilityLabel)
     }
 }
 
-/// Full-width translucent Liquid Glass segmented capsule for <=4 equal options (fits 1 screen with zero horizontal scrolling).
+/// Full-width flat geometric segmented tab bar (2pt corners, 1pt border, bold solid #0066FF active block).
 struct PLAGlassSegmentBar<Option: Hashable & Identifiable>: View {
     let options: [Option]
     @Binding var selection: Option
@@ -212,27 +190,27 @@ struct PLAGlassSegmentBar<Option: Hashable & Identifiable>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 2) {
             ForEach(options) { option in
                 let active = selection == option
                 Button {
                     if reduceMotion {
                         selection = option
                     } else {
-                        withAnimation(.spring(response: 0.24, dampingFraction: 0.85)) {
+                        withAnimation(.easeOut(duration: 0.18)) {
                             selection = option
                         }
                     }
                 } label: {
                     Text(title(option))
-                        .font(.caption.weight(active ? .bold : .semibold))
+                        .font(.caption.weight(active ? .bold : .medium))
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                         .foregroundStyle(active ? Color.white : PLATokens.Colors.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: 38)
                         .background {
                             if active {
-                                Capsule()
+                                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
                                     .fill(PLATokens.Colors.primaryBlue)
                             }
                         }
@@ -241,12 +219,19 @@ struct PLAGlassSegmentBar<Option: Hashable & Identifiable>: View {
                 .accessibilityAddTraits(active ? .isSelected : [])
             }
         }
-        .padding(4)
-        .modifier(PLALiquidGlassChrome(elevated: false))
+        .padding(3)
+        .background(
+            RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
+                .fill(PLATokens.Colors.surface)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
+                .stroke(PLATokens.Colors.border, lineWidth: 1)
+        )
     }
 }
 
-/// Primary full-width Royal Blue pill CTA button (meets WCAG AA 5.17:1 contrast and >= 50pt height).
+/// Primary flat sharp-edge CTA button (DESIGN.md: 0-2pt corners, solid #0066FF fill, weight 600, no outer glows).
 struct PLAPrimaryPillButton: View {
     let title: String
     var systemImage: String? = nil
@@ -258,25 +243,59 @@ struct PLAPrimaryPillButton: View {
             HStack(spacing: PLATokens.Spacing.sm) {
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.subheadline.weight(.bold))
+                        .font(.subheadline.weight(.semibold))
                 }
                 Text(title)
-                    .font(.subheadline.weight(.bold))
+                    .font(.subheadline.weight(.semibold))
             }
             .foregroundStyle(Color.white)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(
-                Capsule()
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
                     .fill(PLATokens.Colors.primaryBlue)
             )
-            .opacity(isDisabled ? 0.48 : 1)
+            .opacity(isDisabled ? 0.45 : 1)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PLAFlatButtonStyle())
         .disabled(isDisabled)
     }
 }
 
-/// Detached floating Liquid Glass bottom dock with clear labeled icons on all 4 destinations (`>= 48pt` tap targets).
+/// Secondary / Ghost outline button (DESIGN.md: 1.5pt border in muted color, primary ink text, sharp 2pt corners).
+struct PLASecondaryOutlineButton: View {
+    let title: String
+    var systemImage: String? = nil
+    var isDisabled: Bool = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: PLATokens.Spacing.sm) {
+                if let systemImage {
+                    Image(systemName: systemImage)
+                        .font(.subheadline.weight(.semibold))
+                }
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+            }
+            .foregroundStyle(PLATokens.Colors.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .fill(PLATokens.Colors.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .stroke(PLATokens.Colors.inputBorder, lineWidth: 1.5)
+            )
+            .opacity(isDisabled ? 0.45 : 1)
+        }
+        .buttonStyle(PLAFlatButtonStyle())
+        .disabled(isDisabled)
+    }
+}
+
+/// Anchored full-width flat bottom navigation bar (DESIGN.md: primary surface, 1pt top divider, crisp 3pt accent top indicator on active tab).
 struct PLAFloatingGlassTabBar: View {
     @Binding var selectedTab: AppTab
 
@@ -298,48 +317,51 @@ struct PLAFloatingGlassTabBar: View {
     ]
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(items) { item in
-                let isSelected = selectedTab == item.tab
-                Button {
-                    if reduceMotion {
-                        selectedTab = item.tab
-                    } else {
-                        withAnimation(.spring(response: 0.26, dampingFraction: 0.84)) {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(PLATokens.Colors.border)
+                .frame(height: 1)
+
+            HStack(spacing: 0) {
+                ForEach(items) { item in
+                    let isSelected = selectedTab == item.tab
+                    Button {
+                        if reduceMotion {
                             selectedTab = item.tab
+                        } else {
+                            withAnimation(.easeOut(duration: 0.18)) {
+                                selectedTab = item.tab
+                            }
+                        }
+                    } label: {
+                        VStack(spacing: 0) {
+                            Rectangle()
+                                .fill(isSelected ? PLATokens.Colors.accent : Color.clear)
+                                .frame(height: 3)
+
+                            VStack(spacing: 4) {
+                                Image(systemName: isSelected ? item.activeIcon : item.icon)
+                                    .font(.system(size: 18, weight: isSelected ? .semibold : .regular))
+                                Text(item.title)
+                                    .font(.system(size: 11, weight: isSelected ? .semibold : .regular))
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(isSelected ? PLATokens.Colors.accent : PLATokens.Colors.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 52)
                         }
                     }
-                } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: isSelected ? item.activeIcon : item.icon)
-                            .font(.system(size: 17, weight: .semibold))
-                        Text(item.title)
-                            .font(.system(size: 10, weight: isSelected ? .bold : .medium))
-                            .lineLimit(1)
-                    }
-                    .foregroundStyle(isSelected ? Color.white : PLATokens.Colors.glassInactiveIcon)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background {
-                        if isSelected {
-                            Capsule()
-                                .fill(PLATokens.Colors.primaryBlue)
-                        }
-                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(item.title == "Setelan" ? "Pengaturan" : item.title)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(item.title == "Setelan" ? "Pengaturan" : item.title)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
+            .padding(.bottom, 4)
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 6)
-        .modifier(PLALiquidGlassChrome(elevated: true))
-        .padding(.horizontal, PLATokens.Spacing.lg)
-        .padding(.bottom, PLATokens.Spacing.sm)
+        .background(PLATokens.Colors.surface.ignoresSafeArea(edges: .bottom))
     }
 }
 
-// MARK: - Signature Dark Obsidian Telemetry Chart Hero Card
+// MARK: - High-Contrast Flat Charcoal Telemetry Chart Hero Card
 
 enum SpendingChartRange: Int, CaseIterable, Identifiable {
     case sevenDays = 0
@@ -356,7 +378,7 @@ enum SpendingChartRange: Int, CaseIterable, Identifiable {
     }
 }
 
-/// High-contrast obsidian telemetry card with timeframe pills, smooth blue trend curve, tick ruler, and optional compact footer metrics.
+/// Flat charcoal (#1A1A1A) telemetry card with geometric timeframe buttons, flat 2D trend area (zero gradient), and crisp tick ruler.
 struct PLAChartHeroCard: View {
     let title: String
     let subtitle: String
@@ -392,21 +414,21 @@ struct PLAChartHeroCard: View {
             HStack(alignment: .top, spacing: PLATokens.Spacing.sm) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(PLATokens.Colors.obsidianMutedText)
                     if isMasked {
                         Text(PLAFormatters.maskedRupiah())
-                            .font(.system(.title2, design: .rounded).weight(.bold))
+                            .font(.title2.weight(.bold))
                             .monospacedDigit()
                             .foregroundStyle(Color.white)
                     } else if let idx = inspectedIndex, points.indices.contains(idx) {
                         Text(PLAFormatters.rupiah(points[idx].amount))
-                            .font(.system(.title2, design: .rounded).weight(.bold))
+                            .font(.title2.weight(.bold))
                             .monospacedDigit()
                             .foregroundStyle(Color.white)
                     } else {
                         Text(PLAFormatters.rupiah(totalAmount))
-                            .font(.system(.title2, design: .rounded).weight(.bold))
+                            .font(.title2.weight(.bold))
                             .monospacedDigit()
                             .foregroundStyle(Color.white)
                     }
@@ -421,12 +443,15 @@ struct PLAChartHeroCard: View {
                     Button(action: onUnlock) {
                         Label("Buka", systemImage: "faceid")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(PLATokens.Colors.obsidianCard)
+                            .foregroundStyle(Color.white)
                             .padding(.horizontal, 14)
                             .frame(minHeight: PLATokens.minTouchTarget)
-                            .background(Color.white, in: Capsule())
+                            .background(
+                                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                    .fill(PLATokens.Colors.primaryBlue)
+                            )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PLAFlatButtonStyle())
                     .accessibilityLabel("Buka data keuangan dengan Face ID")
                 } else if showStatusBadge, let status {
                     StatusBadge(
@@ -438,8 +463,8 @@ struct PLAChartHeroCard: View {
                 }
             }
 
-            // Segmented timeframe selector pills
-            HStack(spacing: PLATokens.Spacing.xs) {
+            // Sharp geometric timeframe selector
+            HStack(spacing: 2) {
                 ForEach(SpendingChartRange.allCases) { range in
                     let active = selectedRange == range
                     Button {
@@ -448,11 +473,12 @@ struct PLAChartHeroCard: View {
                     } label: {
                         Text(range.label)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(active ? PLATokens.Colors.obsidianCard : PLATokens.Colors.obsidianMutedText)
+                            .foregroundStyle(active ? Color.white : PLATokens.Colors.obsidianMutedText)
                             .frame(maxWidth: .infinity, minHeight: 34)
                             .background {
                                 if active {
-                                    Capsule().fill(Color.white)
+                                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                        .fill(PLATokens.Colors.primaryBlue)
                                 }
                             }
                     }
@@ -461,7 +487,14 @@ struct PLAChartHeroCard: View {
                 }
             }
             .padding(3)
-            .background(Color.white.opacity(0.08), in: Capsule())
+            .background(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .fill(Color.white.opacity(0.06))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .stroke(PLATokens.Colors.obsidianBorder, lineWidth: 1)
+            )
 
             // Plot body
             if isMasked {
@@ -477,16 +510,16 @@ struct PLAChartHeroCard: View {
                 tickRuler
             }
 
-            // Optional integrated compact 2-column summary strip (avoids redundant cards underneath)
+            // Optional integrated compact 2-column summary strip
             if !isMasked, let leftLabel = footerLeftLabel, let leftValue = footerLeftValue {
                 Rectangle()
-                    .fill(Color.white.opacity(0.10))
-                    .frame(height: 0.75)
+                    .fill(PLATokens.Colors.obsidianBorder)
+                    .frame(height: 1)
 
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(leftLabel)
-                            .font(.caption2)
+                            .font(.caption2.weight(.medium))
                             .foregroundStyle(PLATokens.Colors.obsidianMutedText)
                         Text(leftValue)
                             .font(.subheadline.weight(.bold))
@@ -497,7 +530,7 @@ struct PLAChartHeroCard: View {
                     if let rightLabel = footerRightLabel, let rightValue = footerRightValue {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(rightLabel)
-                                .font(.caption2)
+                                .font(.caption2.weight(.medium))
                                 .foregroundStyle(PLATokens.Colors.obsidianMutedText)
                             Text(rightValue)
                                 .font(.subheadline.weight(.bold))
@@ -511,11 +544,11 @@ struct PLAChartHeroCard: View {
         .padding(PLATokens.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: PLATokens.Radius.xl, style: .continuous)
+            RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
                 .fill(PLATokens.Colors.obsidianCard)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: PLATokens.Radius.xl, style: .continuous)
+            RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
                 .stroke(PLATokens.Colors.obsidianBorder, lineWidth: 1)
         )
     }
@@ -545,7 +578,7 @@ struct PLAChartHeroCard: View {
     private var emptyChartPlaceholder: some View {
         VStack(alignment: .leading, spacing: PLATokens.Spacing.sm) {
             Rectangle()
-                .fill(PLATokens.Colors.chartLine.opacity(0.35))
+                .fill(PLATokens.Colors.chartLine.opacity(0.4))
                 .frame(height: 2)
                 .padding(.top, 22)
             Text("Belum ada pengeluaran tercatat pada rentang \(selectedRange.label.lowercased()).")
@@ -561,26 +594,18 @@ struct PLAChartHeroCard: View {
             let h = geo.size.height
             let maxVal = max(points.map(\.amount).max() ?? 1, 1)
             let coords = chartCoordinates(width: w, height: h, maxVal: maxVal)
-            let linePath = smoothPath(through: coords)
+            let linePath = flatPolylinePath(through: coords)
             let fillPath = areaPath(linePath: linePath, coords: coords, height: h)
 
             ZStack(alignment: .topLeading) {
+                // Pure flat 2D solid area fill (zero gradient per DESIGN.md)
                 fillPath
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                PLATokens.Colors.chartLineDeep.opacity(0.42),
-                                PLATokens.Colors.chartLineDeep.opacity(0.02)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
+                    .fill(PLATokens.Colors.chartLineDeep.opacity(0.16))
 
                 linePath
                     .stroke(
                         PLATokens.Colors.chartLine,
-                        style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round)
+                        style: StrokeStyle(lineWidth: 2.5, lineCap: .square, lineJoin: .miter)
                     )
 
                 if let idx = activeIndex, coords.indices.contains(idx) {
@@ -589,19 +614,14 @@ struct PLAChartHeroCard: View {
                         p.move(to: CGPoint(x: pt.x, y: pt.y))
                         p.addLine(to: CGPoint(x: pt.x, y: h))
                     }
-                    .stroke(PLATokens.Colors.chartLine.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .stroke(PLATokens.Colors.chartLine.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
 
-                    Circle()
-                        .fill(PLATokens.Colors.chartLine.opacity(0.28))
-                        .frame(width: 22, height: 22)
-                        .position(pt)
-
-                    Circle()
+                    Rectangle()
                         .fill(Color.white)
-                        .frame(width: 10, height: 10)
+                        .frame(width: 9, height: 9)
                         .overlay(
-                            Circle()
-                                .stroke(PLATokens.Colors.primaryBlue, lineWidth: 2.5)
+                            Rectangle()
+                                .stroke(PLATokens.Colors.primaryBlue, lineWidth: 2)
                         )
                         .position(pt)
                 }
@@ -629,7 +649,7 @@ struct PLAChartHeroCard: View {
                 ForEach(0..<25, id: \.self) { tick in
                     Rectangle()
                         .fill(tick % 6 == 0 ? Color.white.opacity(0.55) : Color.white.opacity(0.20))
-                        .frame(width: 1, height: tick % 6 == 0 ? 9 : 4)
+                        .frame(width: 1, height: tick % 6 == 0 ? 8 : 4)
                     if tick < 24 {
                         Spacer(minLength: 0)
                     }
@@ -684,21 +704,13 @@ struct PLAChartHeroCard: View {
         }
     }
 
-    private func smoothPath(through pts: [CGPoint]) -> Path {
+    private func flatPolylinePath(through pts: [CGPoint]) -> Path {
         var path = Path()
         guard let first = pts.first else { return path }
         path.move(to: first)
         guard pts.count > 1 else { return path }
-
         for i in 1..<pts.count {
-            let prev = pts[i - 1]
-            let curr = pts[i]
-            let midX = (prev.x + curr.x) / 2
-            path.addCurve(
-                to: curr,
-                control1: CGPoint(x: midX, y: prev.y),
-                control2: CGPoint(x: midX, y: curr.y)
-            )
+            path.addLine(to: pts[i])
         }
         return path
     }
@@ -713,33 +725,32 @@ struct PLAChartHeroCard: View {
     }
 }
 
-// MARK: - Reference-Inspired Rings, Flat Week Strip Calendar & Breakdown Bars
+// MARK: - Geometric Activity Indicators, Full Monthly Calendar, Conflict Banner & Breakdown Bars
 
-/// Single day column with circular completion ring and weekday letter.
+/// Single day column with clean geometric progress ring and weekday letter.
 struct PLAMiniRingDayColumn: View {
     let point: PLADailyRingPoint
 
     var body: some View {
         VStack(spacing: 6) {
             ZStack {
-                Circle()
-                    .stroke(PLATokens.Colors.hairline, lineWidth: 3)
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .stroke(PLATokens.Colors.hairline, lineWidth: 2)
                 if point.totalCount > 0 {
-                    Circle()
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
                         .trim(from: 0, to: min(max(point.progress, 0.08), 1))
                         .stroke(
                             point.progress >= 1 ? PLATokens.Colors.safe : PLATokens.Colors.accent,
-                            style: StrokeStyle(lineWidth: 3, lineCap: .round)
+                            style: StrokeStyle(lineWidth: 2.5, lineCap: .square)
                         )
-                        .rotationEffect(.degrees(-90))
                 }
                 if point.totalCount > 0 && point.completedCount == point.totalCount {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(PLATokens.Colors.safe)
                 } else if point.totalCount > 0 {
                     Text("\(point.completedCount)")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 11, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(PLATokens.Colors.textPrimary)
                 }
@@ -756,8 +767,7 @@ struct PLAMiniRingDayColumn: View {
     }
 }
 
-/// Full monthly calendar grid (7 columns Mon-Sun) with crisp per-day indicator dots for scheduled tasks and bills.
-/// Displayed exclusively on the Jadwal tab; all tap targets meet >= 44x44pt.
+/// Full monthly flat 2D calendar grid (7 columns Mon-Sun) with sharp 2pt tiles and geometric indicator dots.
 struct PLAMonthCalendarView: View {
     @Binding var selectedDate: LocalDate
     let today: LocalDate
@@ -770,7 +780,7 @@ struct PLAMonthCalendarView: View {
         guard let firstDay = LocalDate(year: selectedDate.year, month: selectedDate.month, day: 1) else {
             return []
         }
-        let leadingBlanks = max(0, firstDay.weekdayISO - 1) // Monday = 1 -> 0 blanks
+        let leadingBlanks = max(0, firstDay.weekdayISO - 1)
         let daysInMonth = LocalDate.daysInMonth(year: selectedDate.year, month: selectedDate.month)
 
         var cells: [LocalDate?] = Array(repeating: nil, count: leadingBlanks)
@@ -781,9 +791,8 @@ struct PLAMonthCalendarView: View {
     }
 
     var body: some View {
-        PLACard(padding: PLATokens.Spacing.md, cornerRadius: PLATokens.Radius.lg) {
+        PLACard(padding: PLATokens.Spacing.md, cornerRadius: PLATokens.Radius.md) {
             VStack(spacing: PLATokens.Spacing.sm) {
-                // Month header + Today shortcut + Prev/Next month arrows (44x44pt)
                 HStack(spacing: PLATokens.Spacing.xs) {
                     Text(PLAFormatters.monthYear(selectedDate))
                         .font(.subheadline.weight(.bold))
@@ -807,10 +816,15 @@ struct PLAMonthCalendarView: View {
                     } label: {
                         Image(systemName: "chevron.left")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(PLATokens.Colors.textSecondary)
+                            .foregroundStyle(PLATokens.Colors.textPrimary)
                             .frame(width: PLATokens.minTouchTarget, height: PLATokens.minTouchTarget)
+                            .background(PLATokens.Colors.canvas, in: RoundedRectangle(cornerRadius: PLATokens.Radius.sm))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: PLATokens.Radius.sm)
+                                    .stroke(PLATokens.Colors.border, lineWidth: 1)
+                            )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PLAFlatButtonStyle())
                     .accessibilityLabel("Bulan sebelumnya")
 
                     Button {
@@ -818,24 +832,34 @@ struct PLAMonthCalendarView: View {
                     } label: {
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(PLATokens.Colors.textSecondary)
+                            .foregroundStyle(PLATokens.Colors.textPrimary)
                             .frame(width: PLATokens.minTouchTarget, height: PLATokens.minTouchTarget)
+                            .background(PLATokens.Colors.canvas, in: RoundedRectangle(cornerRadius: PLATokens.Radius.sm))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: PLATokens.Radius.sm)
+                                    .stroke(PLATokens.Colors.border, lineWidth: 1)
+                            )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PLAFlatButtonStyle())
                     .accessibilityLabel("Bulan berikutnya")
                 }
 
                 // Weekday headers (Sen..Min)
                 LazyVGrid(columns: columns, spacing: 2) {
                     ForEach(weekdayLabels, id: \.self) { label in
-                        Text(label)
-                            .font(.caption2.weight(.semibold))
+                        Text(label.uppercased())
+                            .font(.system(size: 10, weight: .semibold))
+                            .tracking(0.5)
                             .foregroundStyle(PLATokens.Colors.textSecondary)
                             .frame(maxWidth: .infinity)
                     }
                 }
 
-                // Full month day cells with indicator dots
+                Rectangle()
+                    .fill(PLATokens.Colors.hairline)
+                    .frame(height: 1)
+
+                // Full month day cells
                 LazyVGrid(columns: columns, spacing: 4) {
                     ForEach(Array(monthCells.enumerated()), id: \.offset) { _, maybeDate in
                         if let date = maybeDate {
@@ -870,12 +894,12 @@ struct PLAMonthCalendarView: View {
 
                 HStack(spacing: 3) {
                     if dotColors.isEmpty {
-                        Circle()
+                        Rectangle()
                             .fill(Color.clear)
                             .frame(width: 4.5, height: 4.5)
                     } else {
                         ForEach(Array(dotColors.enumerated()), id: \.offset) { _, color in
-                            Circle()
+                            Rectangle()
                                 .fill(color)
                                 .frame(width: 4.5, height: 4.5)
                         }
@@ -885,11 +909,17 @@ struct PLAMonthCalendarView: View {
             .frame(maxWidth: .infinity, minHeight: 44)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
                         .fill(PLATokens.Colors.primaryBlue)
                 } else if isToday {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
                         .fill(PLATokens.Colors.softBlueTint)
+                }
+            }
+            .overlay {
+                if isToday && !isSelected {
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .stroke(PLATokens.Colors.accent, lineWidth: 1)
                 }
             }
         }
@@ -923,7 +953,7 @@ struct PLAMonthCalendarView: View {
     }
 }
 
-/// Actionable schedule conflict warning banner showing the colliding event, free time ranges, and 1-tap free slot pills.
+/// Flat bordered schedule conflict banner with 3pt warning stripe and sharp 1-tap free time buttons (>= 44pt).
 struct PLAScheduleConflictBanner: View {
     let report: ScheduleConflictReport
     let onSelectFreeTime: (Int) -> Void
@@ -948,66 +978,84 @@ struct PLAScheduleConflictBanner: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PLATokens.Spacing.sm) {
-            HStack(alignment: .top, spacing: PLATokens.Spacing.sm) {
-                Image(systemName: "calendar.badge.exclamationmark")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(PLATokens.Colors.warning)
-                    .padding(.top, 1)
+        HStack(spacing: 0) {
+            Rectangle()
+                .fill(PLATokens.Colors.warning)
+                .frame(width: 4)
 
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Jadwal Bentrok")
-                        .font(.subheadline.weight(.bold))
+            VStack(alignment: .leading, spacing: PLATokens.Spacing.sm) {
+                HStack(alignment: .top, spacing: PLATokens.Spacing.sm) {
+                    Image(systemName: "calendar.badge.exclamationmark")
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(PLATokens.Colors.warning)
-                    Text(conflictDescription)
-                        .font(.footnote)
-                        .foregroundStyle(PLATokens.Colors.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(freeRangesText)
-                        .font(.caption)
-                        .foregroundStyle(PLATokens.Colors.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 1)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Jadwal Bentrok")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(PLATokens.Colors.warning)
+                        Text(conflictDescription)
+                            .font(.footnote)
+                            .foregroundStyle(PLATokens.Colors.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(freeRangesText)
+                            .font(.caption)
+                            .foregroundStyle(PLATokens.Colors.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-            }
 
-            if !report.suggestedStartMinutes.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Pindah ke jam kosong:")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(PLATokens.Colors.textSecondary)
+                if !report.suggestedStartMinutes.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Pindah ke jam kosong:")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(PLATokens.Colors.textSecondary)
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: PLATokens.Spacing.xs) {
-                            ForEach(report.suggestedStartMinutes, id: \.self) { mins in
-                                Button {
-                                    onSelectFreeTime(mins)
-                                } label: {
-                                    Text(PLAFormatters.time24(mins))
-                                        .font(.caption.weight(.bold))
-                                        .monospacedDigit()
-                                        .foregroundStyle(PLATokens.Colors.softBlueText)
-                                        .padding(.horizontal, 14)
-                                        .frame(minHeight: PLATokens.minTouchTarget)
-                                        .background(PLATokens.Colors.softBlueTint, in: Capsule())
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: PLATokens.Spacing.xs) {
+                                ForEach(report.suggestedStartMinutes, id: \.self) { mins in
+                                    Button {
+                                        onSelectFreeTime(mins)
+                                    } label: {
+                                        Text(PLAFormatters.time24(mins))
+                                            .font(.caption.weight(.bold))
+                                            .monospacedDigit()
+                                            .foregroundStyle(PLATokens.Colors.softBlueText)
+                                            .padding(.horizontal, 14)
+                                            .frame(minHeight: PLATokens.minTouchTarget)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                                    .fill(PLATokens.Colors.softBlueTint)
+                                            )
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                                    .stroke(PLATokens.Colors.accent.opacity(0.45), lineWidth: 1)
+                                            )
+                                    }
+                                    .buttonStyle(PLAFlatButtonStyle())
+                                    .accessibilityLabel("Pindah ke jam kosong pukul \(PLAFormatters.time24(mins))")
                                 }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel("Pindah ke jam kosong pukul \(PLAFormatters.time24(mins))")
                             }
                         }
                     }
                 }
             }
+            .padding(PLATokens.Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(PLATokens.Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
-                .fill(PLATokens.Colors.warning.opacity(0.10))
+            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                .fill(PLATokens.Colors.warning.opacity(0.08))
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                .stroke(PLATokens.Colors.warning.opacity(0.35), lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous))
     }
 }
 
-/// Horizontal category/budget/savings breakdown row (modeled on reference macro bars).
+/// Horizontal flat rectangular breakdown progress bar (sharp 2pt edges).
 struct PLABreakdownBarRow: View {
     let title: String
     let valueText: String
@@ -1038,11 +1086,11 @@ struct PLABreakdownBarRow: View {
             GeometryReader { geo in
                 let clamped = min(max(progress, 0), 1)
                 ZStack(alignment: .leading) {
-                    Capsule()
+                    Rectangle()
                         .fill(PLATokens.Colors.hairline)
-                    Capsule()
+                    Rectangle()
                         .fill(barColor)
-                        .frame(width: max(clamped > 0 ? 8 : 0, geo.size.width * clamped))
+                        .frame(width: max(clamped > 0 ? 6 : 0, geo.size.width * clamped))
                 }
             }
             .frame(height: 6)
@@ -1050,9 +1098,9 @@ struct PLABreakdownBarRow: View {
     }
 }
 
-// MARK: - Preserved & Harmonized Shared Components
+// MARK: - Flat Shared Components
 
-/// Tinted SF Symbol badge for structured forms and compact headers.
+/// Flat 2pt geometric SF Symbol badge.
 struct PLAIconBadge: View {
     let systemName: String
     let color: Color
@@ -1061,8 +1109,10 @@ struct PLAIconBadge: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: size * 0.30, style: .continuous)
-                .fill(color.opacity(0.14))
+            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                .fill(color.opacity(0.12))
+            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                .stroke(color.opacity(0.28), lineWidth: 1)
             Image(systemName: systemName)
                 .font(iconFont)
                 .foregroundStyle(color)
@@ -1072,13 +1122,13 @@ struct PLAIconBadge: View {
     }
 }
 
-/// Deep Cobalt-Blue hero container used on Onboarding and Dompet total liquidity summary.
+/// Solid flat bold-color hero block (DESIGN.md: zero decorative gradients, sharp 4pt geometric edges).
 struct PLAHeroCard<Content: View>: View {
-    var gradient: LinearGradient = PLATokens.heroGradient
+    var backgroundColor: Color = PLATokens.Colors.primaryBlue
     private let content: Content
 
-    init(gradient: LinearGradient = PLATokens.heroGradient, @ViewBuilder content: () -> Content) {
-        self.gradient = gradient
+    init(backgroundColor: Color = PLATokens.Colors.primaryBlue, @ViewBuilder content: () -> Content) {
+        self.backgroundColor = backgroundColor
         self.content = content()
     }
 
@@ -1087,8 +1137,8 @@ struct PLAHeroCard<Content: View>: View {
             .padding(PLATokens.Spacing.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: PLATokens.Radius.xl, style: .continuous)
-                    .fill(gradient)
+                RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
+                    .fill(backgroundColor)
             )
     }
 }
@@ -1108,7 +1158,14 @@ struct RupiahTextField: View {
                 .foregroundStyle(accentColor)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 5)
-                .background(PLATokens.Colors.softBlueTint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .fill(PLATokens.Colors.softBlueTint)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .stroke(accentColor.opacity(0.35), lineWidth: 1)
+                )
 
             TextField(placeholder, text: $text)
                 .font(font)
@@ -1133,7 +1190,7 @@ struct RupiahTextField: View {
                 Button {
                     text = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(systemName: "xmark.square.fill")
                         .foregroundStyle(PLATokens.Colors.textSecondary)
                         .frame(minWidth: 32, minHeight: 32)
                 }
@@ -1144,7 +1201,7 @@ struct RupiahTextField: View {
     }
 }
 
-/// Non-color-only semantic status badge (icon + text, WCAG AA contrast).
+/// Flat geometric semantic status badge (2pt corners, 1pt stroke, icon + text for non-color-only clarity).
 struct StatusBadge: View {
     let text: String
     let icon: String
@@ -1158,8 +1215,12 @@ struct StatusBadge: View {
             .padding(.horizontal, PLATokens.Spacing.sm)
             .padding(.vertical, 4)
             .background(
-                (onDarkSurface ? Color.white.opacity(0.16) : color.opacity(0.12)),
-                in: Capsule()
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .fill(onDarkSurface ? Color.white.opacity(0.14) : color.opacity(0.10))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .stroke(onDarkSurface ? Color.white.opacity(0.28) : color.opacity(0.35), lineWidth: 1)
             )
             .accessibilityElement(children: .combine)
     }
@@ -1181,7 +1242,7 @@ struct MoneyText: View {
     }
 }
 
-/// Clear, honest empty state explaining why the view is empty and offering the single next action.
+/// Flat empty state with geometric icon badge, clear message, and sharp primary CTA.
 struct PLAEmptyStateView: View {
     let title: String
     let message: String
@@ -1281,7 +1342,7 @@ struct InsightCardView: View {
     }
 }
 
-/// Floating Liquid Glass toast banner with semantic checkmark and optional 5-second Undo button (AC-02.3).
+/// Solid flat dark charcoal toast bar (DESIGN.md: 4pt corners, 1pt border, zero blur/shadow, crisp Undo button).
 struct ToastBannerView: View {
     let message: String
     let undoTitle: String?
@@ -1289,29 +1350,40 @@ struct ToastBannerView: View {
 
     var body: some View {
         HStack(spacing: PLATokens.Spacing.md) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(systemName: "checkmark.square.fill")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(PLATokens.Colors.safe)
 
             Text(message)
                 .font(.subheadline.weight(.medium))
-                .foregroundStyle(PLATokens.Colors.textPrimary)
+                .foregroundStyle(Color.white)
                 .lineLimit(2)
 
             if let undoTitle, let onUndo {
                 Spacer(minLength: PLATokens.Spacing.sm)
                 Button(undoTitle, action: onUndo)
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(PLATokens.Colors.accent)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 12)
                     .frame(minHeight: 36)
-                    .background(PLATokens.Colors.softBlueTint, in: Capsule())
-                    .buttonStyle(.plain)
+                    .background(
+                        RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                            .fill(PLATokens.Colors.primaryBlue)
+                    )
+                    .buttonStyle(PLAFlatButtonStyle())
             }
         }
         .padding(.horizontal, PLATokens.Spacing.lg)
-        .padding(.vertical, PLATokens.Spacing.sm)
-        .modifier(PLALiquidGlassChrome(elevated: true))
+        .padding(.vertical, PLATokens.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
+                .fill(PLATokens.Colors.obsidianCard)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
+                .stroke(PLATokens.Colors.obsidianBorder, lineWidth: 1)
+        )
         .padding(.horizontal, PLATokens.Spacing.lg)
     }
 }
@@ -1340,12 +1412,18 @@ struct AlertBannerRow: View {
                 }
             }
             if let actionTitle, let action {
-                Button(actionTitle, action: action)
-                    .font(.footnote.weight(.semibold))
-                    .buttonStyle(.borderedProminent)
-                    .tint(tint)
-                    .controlSize(.small)
-                    .frame(minHeight: PLATokens.minTouchTarget)
+                Button(action: action) {
+                    Text(actionTitle)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: PLATokens.minTouchTarget)
+                        .background(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .fill(tint)
+                        )
+                }
+                .buttonStyle(PLAFlatButtonStyle())
             }
         }
         .padding(.vertical, PLATokens.Spacing.sm)
@@ -1375,15 +1453,35 @@ struct PersonalSuggestionRow: View {
             .accessibilityElement(children: .combine)
 
             HStack(spacing: PLATokens.Spacing.sm) {
-                Button(acceptLabel, action: onAccept)
-                    .buttonStyle(.borderedProminent)
-                    .tint(PLATokens.Colors.primaryBlue)
-                    .controlSize(.small)
-                    .frame(minHeight: PLATokens.minTouchTarget)
-                Button("Nanti Saja", action: onDismiss)
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .frame(minHeight: PLATokens.minTouchTarget)
+                Button(action: onAccept) {
+                    Text(acceptLabel)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: PLATokens.minTouchTarget)
+                        .background(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .fill(PLATokens.Colors.primaryBlue)
+                        )
+                }
+                .buttonStyle(PLAFlatButtonStyle())
+
+                Button(action: onDismiss) {
+                    Text("Nanti Saja")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(PLATokens.Colors.textPrimary)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: PLATokens.minTouchTarget)
+                        .background(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .fill(PLATokens.Colors.surface)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .stroke(PLATokens.Colors.inputBorder, lineWidth: 1.5)
+                        )
+                }
+                .buttonStyle(PLAFlatButtonStyle())
             }
         }
         .padding(.vertical, PLATokens.Spacing.sm)

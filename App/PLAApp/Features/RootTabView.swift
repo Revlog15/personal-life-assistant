@@ -69,7 +69,7 @@ struct RootTabView: View {
             .background(PLATokens.Colors.canvas.ignoresSafeArea())
             .tint(PLATokens.Colors.accent)
 
-            // Detached Floating Liquid Glass Bottom Dock (stays anchored behind keyboard while typing)
+            // Anchored Flat Bottom Navigation Bar + Toast
             VStack(spacing: PLATokens.Spacing.sm) {
                 if let message = store.toastMessage {
                     ToastBannerView(
@@ -144,20 +144,21 @@ struct RootTabView: View {
 
     private var privacyOverlay: some View {
         ZStack {
-            Rectangle().fill(.ultraThinMaterial)
-            VStack(spacing: PLATokens.Spacing.md) {
-                Image(systemName: "lock.shield.fill")
-                    .font(.largeTitle)
-                    .foregroundStyle(PLATokens.Colors.accent)
-                Text("Keuangan Terlindungi")
-                    .font(.headline)
-                    .foregroundStyle(PLATokens.Colors.textPrimary)
-                Text("Data finansial disembunyikan saat berpindah aplikasi.")
-                    .font(.footnote)
-                    .foregroundStyle(PLATokens.Colors.textSecondary)
-                    .multilineTextAlignment(.center)
+            PLATokens.Colors.canvas
+            PLACard(padding: PLATokens.Spacing.xl) {
+                VStack(spacing: PLATokens.Spacing.md) {
+                    PLAIconBadge(systemName: "lock.shield.fill", color: PLATokens.Colors.accent, size: 52, iconFont: .title2.weight(.semibold))
+                    Text("Keuangan Terlindungi")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(PLATokens.Colors.textPrimary)
+                    Text("Data finansial disembunyikan saat berpindah aplikasi.")
+                        .font(.footnote)
+                        .foregroundStyle(PLATokens.Colors.textSecondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
             }
-            .padding(PLATokens.Spacing.xl)
+            .padding(.horizontal, PLATokens.Spacing.xl)
         }
     }
 }

@@ -202,7 +202,10 @@ struct FinanceView: View {
                         .font(.body.weight(.bold))
                         .foregroundStyle(Color.white)
                         .frame(width: PLATokens.minTouchTarget, height: PLATokens.minTouchTarget)
-                        .background(PLATokens.Colors.primaryBlue, in: Circle())
+                        .background(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .fill(PLATokens.Colors.primaryBlue)
+                        )
                 }
                 .accessibilityLabel("Tambah catatan keuangan")
             }
@@ -466,11 +469,18 @@ struct FinanceView: View {
                     .accessibilityLabel("Bersihkan pencarian")
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 12)
             .frame(minHeight: 46)
-            .background(PLATokens.Colors.surface, in: Capsule())
+            .background(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .fill(PLATokens.Colors.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .stroke(PLATokens.Colors.border, lineWidth: 1)
+            )
 
-            // Compact filter chips + pickers row
+            // Compact flat filter chips + pickers row
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: PLATokens.Spacing.xs) {
                     filterChip("Semua", active: txTypeFilter == nil) { txTypeFilter = nil }
@@ -494,7 +504,12 @@ struct FinanceView: View {
                         .padding(.horizontal, 12)
                         .frame(minHeight: 36)
                         .background(
-                            Capsule().fill(txAccountFilter == nil ? PLATokens.Colors.surface : PLATokens.Colors.primaryBlue)
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .fill(txAccountFilter == nil ? PLATokens.Colors.surface : PLATokens.Colors.primaryBlue)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .stroke(txAccountFilter == nil ? PLATokens.Colors.border : PLATokens.Colors.primaryBlue, lineWidth: 1)
                         )
                     }
 
@@ -514,7 +529,12 @@ struct FinanceView: View {
                         .padding(.horizontal, 12)
                         .frame(minHeight: 36)
                         .background(
-                            Capsule().fill(txCategoryFilter == nil ? PLATokens.Colors.surface : PLATokens.Colors.primaryBlue)
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .fill(txCategoryFilter == nil ? PLATokens.Colors.surface : PLATokens.Colors.primaryBlue)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .stroke(txCategoryFilter == nil ? PLATokens.Colors.border : PLATokens.Colors.primaryBlue, lineWidth: 1)
                         )
                     }
                 }
@@ -569,11 +589,15 @@ struct FinanceView: View {
             .padding(.horizontal, 12)
             .frame(minHeight: 36)
             .background(
-                Capsule()
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
                     .fill(active ? PLATokens.Colors.primaryBlue : PLATokens.Colors.surface)
             )
+            .overlay(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                    .stroke(active ? PLATokens.Colors.primaryBlue : PLATokens.Colors.border, lineWidth: 1)
+            )
             .foregroundStyle(active ? Color.white : PLATokens.Colors.textPrimary)
-            .buttonStyle(.plain)
+            .buttonStyle(PLAFlatButtonStyle())
     }
 
     private func transactionRow(_ tx: PLATransaction) -> some View {
@@ -728,13 +752,16 @@ struct FinanceView: View {
                 Button {
                     billToPay = bill
                 } label: {
-                    Label("Tandai Lunas", systemImage: "checkmark.circle.fill")
+                    Label("Tandai Lunas", systemImage: "checkmark.square.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity, minHeight: PLATokens.minTouchTarget)
-                        .background(PLATokens.Colors.safe, in: Capsule())
+                        .background(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .fill(PLATokens.Colors.safe)
+                        )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PLAFlatButtonStyle())
 
                 Button("Lewati") {
                     billToSkip = bill
@@ -743,8 +770,15 @@ struct FinanceView: View {
                 .foregroundStyle(PLATokens.Colors.textPrimary)
                 .padding(.horizontal, 16)
                 .frame(minHeight: PLATokens.minTouchTarget)
-                .background(PLATokens.Colors.elevatedSurface, in: Capsule())
-                .buttonStyle(.plain)
+                .background(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .fill(PLATokens.Colors.surface)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .stroke(PLATokens.Colors.inputBorder, lineWidth: 1.5)
+                )
+                .buttonStyle(PLAFlatButtonStyle())
             }
         }
         .padding(.vertical, PLATokens.Spacing.md)
@@ -768,17 +802,17 @@ struct FinanceView: View {
     private var walletContent: some View {
         let balances = store.accountBalances
 
-        // Total Liquidity Hero
-        PLAHeroCard(gradient: PLATokens.heroGradient) {
+        // Total Liquidity Hero (Solid Flat #0066FF Block)
+        PLAHeroCard(backgroundColor: PLATokens.Colors.primaryBlue) {
             VStack(alignment: .leading, spacing: PLATokens.Spacing.md) {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Total Kekayaan Cair")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.white.opacity(0.84))
+                            .foregroundStyle(Color.white.opacity(0.88))
                         MoneyText(
                             amount: store.totalLiquidWealth,
-                            style: .system(.title2, design: .rounded).weight(.bold),
+                            style: .title2.weight(.bold),
                             color: Color.white
                         )
                     }
@@ -794,13 +828,16 @@ struct FinanceView: View {
                 Button {
                     showTransfer = true
                 } label: {
-                    Label("Transfer Antar Akun", systemImage: "arrow.left.arrow.right.circle.fill")
+                    Label("Transfer Antar Akun", systemImage: "arrow.left.arrow.right")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(PLATokens.Colors.obsidianCard)
                         .frame(maxWidth: .infinity, minHeight: PLATokens.minTouchTarget)
-                        .background(Color.white, in: Capsule())
+                        .background(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .fill(Color.white)
+                        )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PLAFlatButtonStyle())
                 .disabled(store.activeAccounts.count < 2)
                 .opacity(store.activeAccounts.count < 2 ? 0.55 : 1)
             }
@@ -903,7 +940,14 @@ struct FinanceView: View {
                                     .font(.caption2.weight(.semibold))
                                     .padding(.horizontal, 7)
                                     .padding(.vertical, 2)
-                                    .background(PLATokens.Colors.softBlueTint, in: Capsule())
+                                    .background(
+                                        RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                            .fill(PLATokens.Colors.softBlueTint)
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                            .stroke(PLATokens.Colors.accent.opacity(0.35), lineWidth: 1)
+                                    )
                                     .foregroundStyle(PLATokens.Colors.softBlueText)
                             }
                         }
@@ -969,13 +1013,16 @@ struct FinanceView: View {
                 Button {
                     allocateSavingsTarget = SavingsAllocateRequest(goal: goal, isWithdraw: false)
                 } label: {
-                    Label("Setor", systemImage: "plus.circle.fill")
+                    Label("Setor", systemImage: "plus")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity, minHeight: PLATokens.minTouchTarget)
-                        .background(PLATokens.Colors.primaryBlue, in: Capsule())
+                        .background(
+                            RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                .fill(PLATokens.Colors.primaryBlue)
+                        )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PLAFlatButtonStyle())
 
                 Button("Tarik") {
                     allocateSavingsTarget = SavingsAllocateRequest(goal: goal, isWithdraw: true)
@@ -984,8 +1031,15 @@ struct FinanceView: View {
                 .foregroundStyle(PLATokens.Colors.textPrimary)
                 .padding(.horizontal, 16)
                 .frame(minHeight: PLATokens.minTouchTarget)
-                .background(PLATokens.Colors.elevatedSurface, in: Capsule())
-                .buttonStyle(.plain)
+                .background(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .fill(PLATokens.Colors.surface)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .stroke(PLATokens.Colors.inputBorder, lineWidth: 1.5)
+                )
+                .buttonStyle(PLAFlatButtonStyle())
                 .disabled(goal.currentAmount <= 0)
                 .opacity(goal.currentAmount <= 0 ? 0.45 : 1)
             }

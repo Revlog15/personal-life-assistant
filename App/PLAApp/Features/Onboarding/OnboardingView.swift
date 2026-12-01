@@ -97,7 +97,12 @@ struct OnboardingView: View {
                 }
                 .padding(.horizontal, PLATokens.Spacing.lg)
                 .padding(.vertical, PLATokens.Spacing.md)
-                .background(.bar)
+                .background(PLATokens.Colors.surface)
+                .overlay(alignment: .top) {
+                    Rectangle()
+                        .fill(PLATokens.Colors.border)
+                        .frame(height: 1)
+                }
             }
         }
     }
@@ -113,11 +118,11 @@ struct OnboardingView: View {
     @ViewBuilder
     private var stepAccounts: some View {
         Section {
-            PLAHeroCard(gradient: PLATokens.heroGradient) {
+            PLAHeroCard(backgroundColor: PLATokens.Colors.primaryBlue) {
                 HStack(spacing: PLATokens.Spacing.md) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.white.opacity(0.20))
+                        RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                            .fill(Color.white.opacity(0.18))
                             .frame(width: 48, height: 48)
                         Image(systemName: "lock.shield.fill")
                             .font(.title2)
@@ -174,11 +179,11 @@ struct OnboardingView: View {
     @ViewBuilder
     private var stepBudget: some View {
         Section {
-            PLAHeroCard(gradient: PLATokens.heroGradient) {
+            PLAHeroCard(backgroundColor: PLATokens.Colors.primaryBlue) {
                 HStack(spacing: PLATokens.Spacing.md) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.white.opacity(0.20))
+                        RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                            .fill(Color.white.opacity(0.18))
                             .frame(width: 48, height: 48)
                         Image(systemName: "chart.bar.doc.horizontal.fill")
                             .font(.title2)

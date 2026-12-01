@@ -47,9 +47,12 @@ struct TasksView: View {
                                 .font(.body.weight(.bold))
                                 .foregroundStyle(Color.white)
                                 .frame(width: PLATokens.minTouchTarget, height: PLATokens.minTouchTarget)
-                                .background(PLATokens.Colors.primaryBlue, in: Circle())
+                                .background(
+                                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                                        .fill(PLATokens.Colors.primaryBlue)
+                                )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PLAFlatButtonStyle())
                         .accessibilityLabel("Tambah tugas baru")
                     }
 
@@ -326,7 +329,7 @@ struct TasksView: View {
                 .foregroundStyle(isOverdue && !isCompleted ? PLATokens.Colors.danger : PLATokens.Colors.textSecondary)
                 .frame(width: 46, alignment: .trailing)
 
-            PLACard(padding: PLATokens.Spacing.md, cornerRadius: 16) {
+            PLACard(padding: PLATokens.Spacing.md, cornerRadius: PLATokens.Radius.md) {
                 compactTaskRow(task, isOverdue: isOverdue, showDueDate: false)
             }
         }
@@ -391,11 +394,18 @@ struct TasksView: View {
                     reschedulingTask = task
                 }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(PLATokens.Colors.accent)
+                .foregroundStyle(PLATokens.Colors.softBlueText)
                 .padding(.horizontal, 10)
                 .frame(minHeight: 36)
-                .background(PLATokens.Colors.softBlueTint, in: Capsule())
-                .buttonStyle(.plain)
+                .background(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .fill(PLATokens.Colors.softBlueTint)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .stroke(PLATokens.Colors.accent.opacity(0.4), lineWidth: 1)
+                )
+                .buttonStyle(PLAFlatButtonStyle())
             } else if task.priority == .high && !isCompleted {
                 Image(systemName: PLATokens.icon(for: TaskPriority.high))
                     .font(.subheadline)

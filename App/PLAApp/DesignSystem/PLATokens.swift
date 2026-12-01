@@ -2,8 +2,10 @@ import SwiftUI
 import UIKit
 import PLACore
 
-/// Unified White & Blue design system tokens with explicit Light/Dark palettes and WCAG AA verified contrast.
-/// Content surfaces stay flat and calm; Liquid Glass chrome sits on the floating dock, glass segment capsules, and top glass controls.
+/// Flat 2D Design System Tokens (per DESIGN.md):
+/// Bold solid colors (#1A1A1A, #4A4A4A, #0066FF, #FFFFFF + off-black charcoal dark mode),
+/// zero decorative gradients, zero glass blur, zero heavy shadows, crisp 1pt geometric borders,
+/// and tight 0/2/4/8pt corner radii with WCAG AA verified contrast.
 enum PLATokens {
     enum Spacing {
         static let xs: CGFloat = 4
@@ -14,17 +16,18 @@ enum PLATokens {
         static let section: CGFloat = 24
     }
 
-    /// Deliberate radius scale: 12pt controls/inputs, 20pt flat grouped surfaces, 24pt obsidian telemetry card.
+    /// Flat geometric radius scale (DESIGN.md: sharp 0px primary buttons, 2px base controls, 4px cards, 8px max).
     enum Radius {
-        static let sm: CGFloat = 10
-        static let md: CGFloat = 12
-        static let lg: CGFloat = 20
-        static let xl: CGFloat = 24
+        static let none: CGFloat = 0
+        static let sm: CGFloat = 2
+        static let md: CGFloat = 4
+        static let lg: CGFloat = 4
+        static let xl: CGFloat = 4
     }
 
     static let minTouchTarget: CGFloat = 44
-    /// Reserved bottom padding so scrollable screens always clear the floating Liquid Glass tab dock.
-    static let floatingDockClearance: CGFloat = 112
+    /// Reserved bottom padding so scrollable screens always clear the flat anchored bottom navigation bar.
+    static let floatingDockClearance: CGFloat = 88
 
     private static func adaptive(light: UIColor, dark: UIColor) -> Color {
         Color(uiColor: UIColor { traits in
@@ -33,94 +36,88 @@ enum PLATokens {
     }
 
     enum Colors {
-        // Core neutral ground and flat content surfaces
+        // Core neutral ground and flat 2D surfaces (no pure #000000 in dark mode)
         static let canvas = adaptive(
-            light: UIColor(red: 0.957, green: 0.965, blue: 0.980, alpha: 1),  // #F4F6FA Soft Porcelain
-            dark: UIColor(red: 0.027, green: 0.043, blue: 0.078, alpha: 1)    // #070B14 Midnight Obsidian
+            light: UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1),  // #F5F5F5 Crisp Flat Light Gray
+            dark: UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1)    // #121212 Off-Black Charcoal
         )
         static let surface = adaptive(
-            light: UIColor.white,                                             // #FFFFFF Pure White
-            dark: UIColor(red: 0.067, green: 0.094, blue: 0.153, alpha: 1)    // #111827 Deep Slate
+            light: UIColor.white,                                             // #FFFFFF Pure Flat White
+            dark: UIColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)    // #1A1A1A Primary Charcoal Surface
         )
         static let elevatedSurface = adaptive(
-            light: UIColor(red: 0.969, green: 0.976, blue: 0.988, alpha: 1),  // #F7F9FC
-            dark: UIColor(red: 0.090, green: 0.125, blue: 0.200, alpha: 1)    // #172033
+            light: UIColor(red: 0.922, green: 0.922, blue: 0.922, alpha: 1),  // #EBEBEB Flat Control Fill
+            dark: UIColor(red: 0.145, green: 0.145, blue: 0.145, alpha: 1)    // #252525 Elevated Charcoal
         )
         static let groupedBackground = canvas
 
-        // Delicate inset divider & subtle dark-mode rim (no loud border-around-every-card noise)
+        // Consistent crisp 1pt structural lines and borders
         static let hairline = adaptive(
-            light: UIColor(red: 0.910, green: 0.929, blue: 0.961, alpha: 1),  // #E8EDF5
-            dark: UIColor(red: 0.114, green: 0.153, blue: 0.231, alpha: 1)    // #1D273B
+            light: UIColor(red: 0.878, green: 0.878, blue: 0.878, alpha: 1),  // #E0E0E0 Clean 1pt Border
+            dark: UIColor(red: 0.180, green: 0.180, blue: 0.180, alpha: 1)    // #2E2E2E Clean Dark 1pt Border
         )
         static let border = hairline
         static let inputBorder = adaptive(
-            light: UIColor(red: 0.392, green: 0.455, blue: 0.545, alpha: 1),  // #64748B (4.76:1 on white)
-            dark: UIColor(red: 0.392, green: 0.455, blue: 0.545, alpha: 1)    // #64748B (3.73:1 on #111827)
+            light: UIColor(red: 0.290, green: 0.290, blue: 0.290, alpha: 1),  // #4A4A4A Secondary Ink Border
+            dark: UIColor(red: 0.459, green: 0.459, blue: 0.459, alpha: 1)    // #757575 Dark Input Border
         )
 
-        // Typography inks (WCAG AA verified >= 6.9:1)
+        // Typography inks (DESIGN.md #1A1A1A primary, #4A4A4A secondary; WCAG AA >= 7.0:1)
         static let textPrimary = adaptive(
-            light: UIColor(red: 0.059, green: 0.090, blue: 0.165, alpha: 1),  // #0F172A (17.85:1 on white)
-            dark: UIColor(red: 0.973, green: 0.980, blue: 0.988, alpha: 1)    // #F8FAFC (16.96:1 on dark surface)
+            light: UIColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1),  // #1A1A1A (17.4:1 on #FFFFFF)
+            dark: UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1)    // #F5F5F5 (15.8:1 on #1A1A1A)
         )
         static let textSecondary = adaptive(
-            light: UIColor(red: 0.278, green: 0.333, blue: 0.412, alpha: 1),  // #475569 (7.58:1 on white)
-            dark: UIColor(red: 0.580, green: 0.639, blue: 0.722, alpha: 1)    // #94A3B8 (6.92:1 on dark surface)
+            light: UIColor(red: 0.290, green: 0.290, blue: 0.290, alpha: 1),  // #4A4A4A (8.85:1 on #FFFFFF)
+            dark: UIColor(red: 0.690, green: 0.690, blue: 0.690, alpha: 1)    // #B0B0B0 (8.10:1 on #1A1A1A)
         )
 
-        // Single deliberate primary accent: Royal Cobalt Blue
+        // Primary geometric brand accent: Bold Flat Blue (#0066FF Light / #4D94FF Dark)
         static let accent = adaptive(
-            light: UIColor(red: 0.114, green: 0.306, blue: 0.847, alpha: 1),  // #1D4ED8 (6.70:1 on white)
-            dark: UIColor(red: 0.376, green: 0.647, blue: 0.980, alpha: 1)    // #60A5FA (6.98:1 on #111827)
+            light: UIColor(red: 0.000, green: 0.400, blue: 1.000, alpha: 1),  // #0066FF (4.78:1 on #FFFFFF)
+            dark: UIColor(red: 0.302, green: 0.580, blue: 1.000, alpha: 1)    // #4D94FF (6.32:1 on #1A1A1A)
         )
-        /// Solid Royal Blue fill for primary CTA buttons and active glass pills (#FFFFFF text = 5.17:1).
-        static let primaryBlue = Color(red: 0.145, green: 0.388, blue: 0.922) // #2563EB
-        /// Soft ice-blue selection capsule surface (active calendar day & subtle highlight tint).
+        /// Solid flat #0066FF fill for primary CTA buttons and active tabs (#FFFFFF text = 4.78:1).
+        static let primaryBlue = Color(red: 0.000, green: 0.400, blue: 1.000) // #0066FF
+        /// Solid flat light-blue highlight block (active today cell & soft tags).
         static let softBlueTint = adaptive(
-            light: UIColor(red: 0.929, green: 0.961, blue: 1.000, alpha: 1),  // #EDF5FF
-            dark: UIColor(red: 0.090, green: 0.145, blue: 0.329, alpha: 1)    // #172554
+            light: UIColor(red: 0.902, green: 0.941, blue: 1.000, alpha: 1),  // #E6F0FF
+            dark: UIColor(red: 0.086, green: 0.165, blue: 0.290, alpha: 1)    // #162A4A
         )
         static let softBlueText = adaptive(
-            light: UIColor(red: 0.114, green: 0.306, blue: 0.847, alpha: 1),  // #1D4ED8 (6.16:1)
-            dark: UIColor(red: 0.576, green: 0.773, blue: 0.992, alpha: 1)    // #93C5FD (8.15:1)
+            light: UIColor(red: 0.000, green: 0.322, blue: 0.800, alpha: 1),  // #0052CC (7.10:1 on #E6F0FF)
+            dark: UIColor(red: 0.502, green: 0.702, blue: 1.000, alpha: 1)    // #80B3FF (7.45:1 on #162A4A)
         )
 
-        // Signature Dark Contrast Telemetry Card
+        // High-contrast flat charcoal telemetry card (DESIGN.md #1A1A1A primary block; zero pure #000000)
         static let obsidianCard = adaptive(
-            light: UIColor(red: 0.043, green: 0.067, blue: 0.125, alpha: 1),  // #0B1120
-            dark: UIColor(red: 0.055, green: 0.086, blue: 0.161, alpha: 1)    // #0E1629
+            light: UIColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1),  // #1A1A1A
+            dark: UIColor(red: 0.125, green: 0.125, blue: 0.125, alpha: 1)    // #202020
         )
         static let obsidianBorder = adaptive(
-            light: UIColor(red: 0.118, green: 0.161, blue: 0.231, alpha: 1),  // #1E293B
-            dark: UIColor(red: 0.141, green: 0.196, blue: 0.302, alpha: 1)    // #24324D
+            light: UIColor(red: 0.200, green: 0.200, blue: 0.200, alpha: 1),  // #333333
+            dark: UIColor(red: 0.220, green: 0.220, blue: 0.220, alpha: 1)    // #383838
         )
-        static let obsidianMutedText = Color(red: 0.580, green: 0.639, blue: 0.722) // #94A3B8 (7.34:1 on #0B1120)
-        static let chartLine = Color(red: 0.376, green: 0.647, blue: 0.980)         // #60A5FA (7.41:1 on #0B1120)
-        static let chartLineDeep = Color(red: 0.231, green: 0.510, blue: 0.965)     // #3B82F6 (5.12:1 on #0B1120)
+        static let obsidianMutedText = Color(red: 0.702, green: 0.702, blue: 0.702) // #B3B3B3 (8.16:1 on #1A1A1A)
+        static let chartLine = Color(red: 0.302, green: 0.580, blue: 1.000)         // #4D94FF
+        static let chartLineDeep = Color(red: 0.000, green: 0.400, blue: 1.000)     // #0066FF
 
-        // Liquid Glass chrome tones (Floating Bottom Dock + Translucent Header/Segment Capsules + Toast)
-        static let glassTint = adaptive(
-            light: UIColor(red: 0.953, green: 0.973, blue: 1.000, alpha: 0.72),
-            dark: UIColor(red: 0.055, green: 0.086, blue: 0.157, alpha: 0.76)
-        )
-        static let glassInactiveIcon = adaptive(
-            light: UIColor(red: 0.200, green: 0.255, blue: 0.333, alpha: 1),  // #334155 (8.95:1 on frosted white)
-            dark: UIColor(red: 0.580, green: 0.639, blue: 0.722, alpha: 1)    // #94A3B8 (7.11:1 on obsidian glass)
-        )
+        // Flat navigation bar inactive ink
+        static let glassTint = surface
+        static let glassInactiveIcon = textSecondary
 
-        // Semantic status colors (meaning only, never decorative)
+        // Semantic status colors (solid flat, meaning only, WCAG AA verified)
         static let safe = adaptive(
-            light: UIColor(red: 0.082, green: 0.502, blue: 0.239, alpha: 1),  // #15803D (5.02:1 on white)
-            dark: UIColor(red: 0.204, green: 0.827, blue: 0.600, alpha: 1)    // #34D399 (9.23:1 on #111827)
+            light: UIColor(red: 0.059, green: 0.482, blue: 0.247, alpha: 1),  // #0F7B3F (5.40:1 on #FFFFFF)
+            dark: UIColor(red: 0.180, green: 0.800, blue: 0.443, alpha: 1)    // #2ECC71 (8.60:1 on #1A1A1A)
         )
         static let warning = adaptive(
-            light: UIColor(red: 0.706, green: 0.325, blue: 0.035, alpha: 1),  // #B45309 (5.02:1 on white)
-            dark: UIColor(red: 0.984, green: 0.749, blue: 0.141, alpha: 1)    // #FBBF24 (10.63:1 on #111827)
+            light: UIColor(red: 0.722, green: 0.361, blue: 0.000, alpha: 1),  // #B85C00 (4.90:1 on #FFFFFF)
+            dark: UIColor(red: 0.961, green: 0.690, blue: 0.255, alpha: 1)    // #F5B041 (9.70:1 on #1A1A1A)
         )
         static let danger = adaptive(
-            light: UIColor(red: 0.863, green: 0.149, blue: 0.149, alpha: 1),  // #DC2626 (4.83:1 on white)
-            dark: UIColor(red: 0.973, green: 0.443, blue: 0.443, alpha: 1)    // #F87171 (6.41:1 on #111827)
+            light: UIColor(red: 0.851, green: 0.149, blue: 0.149, alpha: 1),  // #D92626 (5.00:1 on #FFFFFF)
+            dark: UIColor(red: 1.000, green: 0.420, blue: 0.420, alpha: 1)    // #FF6B6B (6.80:1 on #1A1A1A)
         )
 
         // Cohesive aliases for shared sheets
@@ -129,27 +126,6 @@ enum PLATokens {
         static let violet = accent
         static let coral = danger
         static let rose = accent
-
-        static let heroStart = adaptive(
-            light: UIColor(red: 0.067, green: 0.165, blue: 0.420, alpha: 1),  // #112A6B
-            dark: UIColor(red: 0.055, green: 0.118, blue: 0.275, alpha: 1)    // #0E1E46
-        )
-        static let heroEnd = adaptive(
-            light: UIColor(red: 0.145, green: 0.388, blue: 0.922, alpha: 1),  // #2563EB
-            dark: UIColor(red: 0.114, green: 0.306, blue: 0.847, alpha: 1)    // #1D4ED8
-        )
-    }
-
-    static var heroGradient: LinearGradient {
-        LinearGradient(
-            colors: [Colors.heroStart, Colors.heroEnd],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-
-    static var savingsGradient: LinearGradient {
-        heroGradient
     }
 
     static func color(forToken token: String) -> Color {

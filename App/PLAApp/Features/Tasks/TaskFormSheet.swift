@@ -194,9 +194,9 @@ struct TaskFormSheet: View {
                                             }
                                             .font(.caption2.weight(.semibold))
                                             .frame(maxWidth: .infinity, minHeight: 36)
-                                            .background(active ? PLATokens.Colors.accent : Color(uiColor: .tertiarySystemFill))
-                                            .foregroundStyle(active ? Color.white : Color.primary)
-                                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                                            .background(active ? PLATokens.Colors.primaryBlue : PLATokens.Colors.elevatedSurface)
+                                            .foregroundStyle(active ? Color.white : PLATokens.Colors.textPrimary)
+                                            .clipShape(RoundedRectangle(cornerRadius: PLATokens.Radius.sm))
                                             .buttonStyle(.plain)
                                         }
                                     }
@@ -253,10 +253,14 @@ struct TaskFormSheet: View {
             .font(.subheadline.weight(.medium))
             .padding(.horizontal, PLATokens.Spacing.md)
             .frame(minHeight: PLATokens.minTouchTarget)
-            .background(isSelected ? PLATokens.Colors.accent : Color(uiColor: .tertiarySystemFill))
-            .foregroundStyle(isSelected ? Color.white : Color.primary)
-            .clipShape(Capsule())
-            .buttonStyle(.plain)
+            .background(isSelected ? PLATokens.Colors.primaryBlue : PLATokens.Colors.elevatedSurface)
+            .foregroundStyle(isSelected ? Color.white : PLATokens.Colors.textPrimary)
+            .clipShape(RoundedRectangle(cornerRadius: PLATokens.Radius.sm))
+            .overlay(
+                RoundedRectangle(cornerRadius: PLATokens.Radius.sm)
+                    .stroke(isSelected ? PLATokens.Colors.primaryBlue : PLATokens.Colors.border, lineWidth: 1)
+            )
+            .buttonStyle(PLAFlatButtonStyle())
     }
 
     private func applyQuickDate(_ date: LocalDate) {

@@ -72,7 +72,7 @@ struct PLATimelineProvider: TimelineProvider {
 // MARK: - Widget Formatters (Self-Contained, Zero UIKit/GRDB)
 
 private enum PLAWidgetFormat {
-    static let accent = Color(red: 0.145, green: 0.388, blue: 0.922) // #2563EB Royal Blue
+    static let accent = Color(red: 0.000, green: 0.400, blue: 1.000) // #0066FF Flat Design Accent
 
     static func rupiah(_ amount: Int64) -> String {
         let isNegative = amount < 0
@@ -323,7 +323,7 @@ struct PLAAgendaWidgetView: View {
                             .padding(.vertical, 1)
                             .background(Color.red.opacity(0.15))
                             .foregroundStyle(.red)
-                            .clipShape(Capsule())
+                            .clipShape(RoundedRectangle(cornerRadius: 2))
                     }
                 }
 

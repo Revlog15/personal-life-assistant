@@ -115,11 +115,15 @@ struct TransactionFormSheet: View {
                                             .font(.subheadline.weight(.semibold))
                                             .padding(.horizontal, PLATokens.Spacing.md)
                                             .frame(minHeight: PLATokens.minTouchTarget)
-                                            .background(active ? catColor : catColor.opacity(0.14))
+                                            .background(active ? catColor : catColor.opacity(0.12))
                                             .foregroundStyle(active ? Color.white : catColor)
-                                            .clipShape(Capsule())
+                                            .clipShape(RoundedRectangle(cornerRadius: PLATokens.Radius.sm))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: PLATokens.Radius.sm)
+                                                    .stroke(catColor.opacity(active ? 1 : 0.35), lineWidth: 1)
+                                            )
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(PLAFlatButtonStyle())
                                 }
                             }
                         }

@@ -270,7 +270,7 @@ private struct ShareOCRReviewView: View {
     let onCancel: () -> Void
 
     @Environment(\.openURL) private var openURL
-    private let brandBlue = Color(red: 0.145, green: 0.388, blue: 0.922) // #2563EB Royal Blue
+    private let brandBlue = Color(red: 0.000, green: 0.400, blue: 1.000) // #0066FF Flat Design Accent
 
     var body: some View {
         NavigationStack {
@@ -279,9 +279,13 @@ private struct ShareOCRReviewView: View {
                 case .scanning:
                     VStack(spacing: 16) {
                         ZStack {
-                            Circle()
-                                .fill(brandBlue.opacity(0.14))
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(brandBlue.opacity(0.12))
                                 .frame(width: 72, height: 72)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                        .stroke(brandBlue.opacity(0.35), lineWidth: 1)
+                                )
                             ProgressView()
                                 .controlSize(.large)
                                 .tint(brandBlue)
@@ -299,10 +303,14 @@ private struct ShareOCRReviewView: View {
                 case .savedWaiting:
                     VStack(spacing: 16) {
                         ZStack {
-                            Circle()
-                                .fill(Color.green.opacity(0.16))
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(Color.green.opacity(0.12))
                                 .frame(width: 72, height: 72)
-                            Image(systemName: "checkmark.circle.fill")
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                        .stroke(Color.green.opacity(0.35), lineWidth: 1)
+                                )
+                            Image(systemName: "checkmark.square.fill")
                                 .font(.system(size: 36))
                                 .foregroundStyle(.green)
                         }
@@ -323,9 +331,13 @@ private struct ShareOCRReviewView: View {
                 case .failed(let message):
                     VStack(spacing: 14) {
                         ZStack {
-                            Circle()
-                                .fill(Color.orange.opacity(0.16))
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(Color.orange.opacity(0.12))
                                 .frame(width: 72, height: 72)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                        .stroke(Color.orange.opacity(0.35), lineWidth: 1)
+                                )
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .font(.system(size: 32))
                                 .foregroundStyle(.orange)
@@ -357,9 +369,9 @@ private struct ShareOCRReviewView: View {
                                         .font(.caption.weight(.semibold))
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 3)
-                                        .background(brandBlue.opacity(0.15))
+                                        .background(brandBlue.opacity(0.12))
                                         .foregroundStyle(brandBlue)
-                                        .clipShape(Capsule())
+                                        .clipShape(RoundedRectangle(cornerRadius: 2))
                                 }
                             }
 
@@ -369,7 +381,7 @@ private struct ShareOCRReviewView: View {
                                     .foregroundStyle(brandBlue)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
-                                    .background(brandBlue.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                    .background(brandBlue.opacity(0.12), in: RoundedRectangle(cornerRadius: 2, style: .continuous))
                                 TextField("Contoh: 45.000", text: $viewModel.amountText)
                                     .font(.title3.weight(.bold))
                                     .monospacedDigit()

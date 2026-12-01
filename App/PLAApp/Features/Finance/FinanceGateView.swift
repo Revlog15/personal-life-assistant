@@ -19,17 +19,14 @@ struct FinanceGateView: View {
                     VStack(spacing: PLATokens.Spacing.xl) {
                         Spacer()
 
-                        PLACard(padding: PLATokens.Spacing.xl, cornerRadius: PLATokens.Radius.xl) {
+                        PLACard(padding: PLATokens.Spacing.xl, cornerRadius: PLATokens.Radius.md) {
                             VStack(spacing: PLATokens.Spacing.lg) {
-                                ZStack {
-                                    Circle()
-                                        .fill(PLATokens.Colors.softBlueTint)
-                                        .frame(width: 88, height: 88)
-                                    Image(systemName: "lock.shield.fill")
-                                        .font(.system(size: 40))
-                                        .foregroundStyle(PLATokens.Colors.accent)
-                                }
-                                .accessibilityHidden(true)
+                                PLAIconBadge(
+                                    systemName: "lock.shield.fill",
+                                    color: PLATokens.Colors.accent,
+                                    size: 72,
+                                    iconFont: .system(size: 32, weight: .semibold)
+                                )
 
                                 VStack(spacing: PLATokens.Spacing.xs) {
                                     Text("Keuangan Terkunci")

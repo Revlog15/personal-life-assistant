@@ -16,7 +16,7 @@ def main() -> None:
     parser.add_argument("--min-os", default="17.0")
     parser.add_argument(
         "--notes",
-        default="Rilis Personal Life Assistant v2.6.1: pembaruan slogan developer di layar loading pembuka menjadi BORN TO LEAD (1 baris bersih khas studio di bawah logo mahkota emas dan jubah merah).",
+        default="Rilis Personal Life Assistant v3.0.0: perombakan total antarmuka ke Flat Design 2D (palet #1A1A1A, #4A4A4A, #0066FF, #FFFFFF plus dark mode charcoal tanpa #000000, sudut geometris tajam 0-4 pt, garis border 1 pt konsisten, navigasi bawah datar berindikator aksen atas, tanpa gradasi maupun blur glassmorphism).",
     )
     args = parser.parse_args()
 

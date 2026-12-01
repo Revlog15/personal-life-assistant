@@ -81,7 +81,10 @@ struct DashboardView: View {
                     .font(.body.weight(.bold))
                     .foregroundStyle(Color.white)
                     .frame(width: PLATokens.minTouchTarget, height: PLATokens.minTouchTarget)
-                    .background(PLATokens.Colors.primaryBlue, in: Circle())
+                    .background(
+                        RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                            .fill(PLATokens.Colors.primaryBlue)
+                    )
             }
             .accessibilityLabel("Tambah cepat")
         }
@@ -192,14 +195,9 @@ struct DashboardView: View {
                         PLAPrimaryPillButton(title: "Buat Tugas") {
                             onQuickAdd(.task)
                         }
-                        Button("Catat Transaksi") {
+                        PLASecondaryOutlineButton(title: "Catat Transaksi") {
                             onQuickAdd(.expense)
                         }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(PLATokens.Colors.accent)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(PLATokens.Colors.softBlueTint, in: Capsule())
-                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -455,11 +453,18 @@ struct DashboardView: View {
                     taskToReschedule = task
                 }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(PLATokens.Colors.accent)
+                .foregroundStyle(PLATokens.Colors.softBlueText)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 36)
-                .background(PLATokens.Colors.softBlueTint, in: Capsule())
-                .buttonStyle(.plain)
+                .background(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .fill(PLATokens.Colors.softBlueTint)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .stroke(PLATokens.Colors.accent.opacity(0.4), lineWidth: 1)
+                )
+                .buttonStyle(PLAFlatButtonStyle())
             } else if task.priority == .high {
                 Image(systemName: PLATokens.icon(for: TaskPriority.high))
                     .font(.subheadline)
@@ -502,8 +507,11 @@ struct DashboardView: View {
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 36)
-                .background(PLATokens.Colors.safe, in: Capsule())
-                .buttonStyle(.plain)
+                .background(
+                    RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
+                        .fill(PLATokens.Colors.safe)
+                )
+                .buttonStyle(PLAFlatButtonStyle())
             }
         }
         .padding(.vertical, PLATokens.Spacing.sm)

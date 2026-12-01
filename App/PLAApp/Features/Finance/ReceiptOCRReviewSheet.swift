@@ -144,11 +144,15 @@ struct ReceiptOCRReviewSheet: View {
                                             .font(.subheadline.weight(.medium))
                                             .padding(.horizontal, PLATokens.Spacing.md)
                                             .frame(minHeight: PLATokens.minTouchTarget)
-                                            .background(active ? PLATokens.Colors.accent : Color(uiColor: .tertiarySystemFill))
-                                            .foregroundStyle(active ? Color.white : Color.primary)
-                                            .clipShape(Capsule())
+                                            .background(active ? PLATokens.Colors.primaryBlue : PLATokens.Colors.elevatedSurface)
+                                            .foregroundStyle(active ? Color.white : PLATokens.Colors.textPrimary)
+                                            .clipShape(RoundedRectangle(cornerRadius: PLATokens.Radius.sm))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: PLATokens.Radius.sm)
+                                                    .stroke(active ? PLATokens.Colors.primaryBlue : PLATokens.Colors.border, lineWidth: 1)
+                                            )
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(PLAFlatButtonStyle())
                                 }
                             }
                         }
