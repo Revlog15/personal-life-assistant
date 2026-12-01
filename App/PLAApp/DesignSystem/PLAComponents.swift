@@ -361,7 +361,7 @@ struct PLAFloatingGlassTabBar: View {
     }
 }
 
-// MARK: - High-Contrast Flat Charcoal Telemetry Chart Hero Card
+// MARK: - Adaptive Flat 2D Telemetry Chart Hero Card
 
 enum SpendingChartRange: Int, CaseIterable, Identifiable {
     case sevenDays = 0
@@ -378,7 +378,7 @@ enum SpendingChartRange: Int, CaseIterable, Identifiable {
     }
 }
 
-/// Flat charcoal (#1A1A1A) telemetry card with geometric timeframe buttons, flat 2D trend area (zero gradient), and crisp tick ruler.
+/// Adaptive Flat 2D telemetry card (white #FFFFFF in Light Mode, charcoal #1A1A1A in Dark Mode) with crisp 1pt borders, geometric timeframe buttons, flat 2D trend area (zero gradient), and tick ruler.
 struct PLAChartHeroCard: View {
     let title: String
     let subtitle: String
@@ -415,26 +415,26 @@ struct PLAChartHeroCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(PLATokens.Colors.obsidianMutedText)
+                        .foregroundStyle(PLATokens.Colors.textSecondary)
                     if isMasked {
                         Text(PLAFormatters.maskedRupiah())
                             .font(.title2.weight(.bold))
                             .monospacedDigit()
-                            .foregroundStyle(Color.white)
+                            .foregroundStyle(PLATokens.Colors.textPrimary)
                     } else if let idx = inspectedIndex, points.indices.contains(idx) {
                         Text(PLAFormatters.rupiah(points[idx].amount))
                             .font(.title2.weight(.bold))
                             .monospacedDigit()
-                            .foregroundStyle(Color.white)
+                            .foregroundStyle(PLATokens.Colors.textPrimary)
                     } else {
                         Text(PLAFormatters.rupiah(totalAmount))
                             .font(.title2.weight(.bold))
                             .monospacedDigit()
-                            .foregroundStyle(Color.white)
+                            .foregroundStyle(PLATokens.Colors.textPrimary)
                     }
                     Text(headerCaption)
                         .font(.caption)
-                        .foregroundStyle(PLATokens.Colors.obsidianMutedText)
+                        .foregroundStyle(PLATokens.Colors.textSecondary)
                 }
 
                 Spacer(minLength: PLATokens.Spacing.sm)
@@ -458,7 +458,7 @@ struct PLAChartHeroCard: View {
                         text: PLATokens.label(for: status),
                         icon: PLATokens.icon(for: status),
                         color: PLATokens.color(for: status),
-                        onDarkSurface: true
+                        onDarkSurface: false
                     )
                 }
             }
@@ -473,7 +473,7 @@ struct PLAChartHeroCard: View {
                     } label: {
                         Text(range.label)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(active ? Color.white : PLATokens.Colors.obsidianMutedText)
+                            .foregroundStyle(active ? Color.white : PLATokens.Colors.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: 34)
                             .background {
                                 if active {
@@ -489,11 +489,11 @@ struct PLAChartHeroCard: View {
             .padding(3)
             .background(
                 RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
-                    .fill(Color.white.opacity(0.06))
+                    .fill(PLATokens.Colors.elevatedSurface)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: PLATokens.Radius.sm, style: .continuous)
-                    .stroke(PLATokens.Colors.obsidianBorder, lineWidth: 1)
+                    .stroke(PLATokens.Colors.border, lineWidth: 1)
             )
 
             // Plot body
@@ -513,29 +513,29 @@ struct PLAChartHeroCard: View {
             // Optional integrated compact 2-column summary strip
             if !isMasked, let leftLabel = footerLeftLabel, let leftValue = footerLeftValue {
                 Rectangle()
-                    .fill(PLATokens.Colors.obsidianBorder)
+                    .fill(PLATokens.Colors.border)
                     .frame(height: 1)
 
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(leftLabel)
                             .font(.caption2.weight(.medium))
-                            .foregroundStyle(PLATokens.Colors.obsidianMutedText)
+                            .foregroundStyle(PLATokens.Colors.textSecondary)
                         Text(leftValue)
                             .font(.subheadline.weight(.bold))
                             .monospacedDigit()
-                            .foregroundStyle(Color.white)
+                            .foregroundStyle(PLATokens.Colors.textPrimary)
                     }
                     Spacer(minLength: PLATokens.Spacing.sm)
                     if let rightLabel = footerRightLabel, let rightValue = footerRightValue {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(rightLabel)
                                 .font(.caption2.weight(.medium))
-                                .foregroundStyle(PLATokens.Colors.obsidianMutedText)
+                                .foregroundStyle(PLATokens.Colors.textSecondary)
                             Text(rightValue)
                                 .font(.subheadline.weight(.bold))
                                 .monospacedDigit()
-                                .foregroundStyle(PLATokens.Colors.chartLine)
+                                .foregroundStyle(PLATokens.Colors.accent)
                         }
                     }
                 }
@@ -545,11 +545,11 @@ struct PLAChartHeroCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
-                .fill(PLATokens.Colors.obsidianCard)
+                .fill(PLATokens.Colors.surface)
         )
         .overlay(
             RoundedRectangle(cornerRadius: PLATokens.Radius.md, style: .continuous)
-                .stroke(PLATokens.Colors.obsidianBorder, lineWidth: 1)
+                .stroke(PLATokens.Colors.border, lineWidth: 1)
         )
     }
 
@@ -567,10 +567,10 @@ struct PLAChartHeroCard: View {
         HStack(spacing: PLATokens.Spacing.md) {
             Image(systemName: "lock.shield.fill")
                 .font(.title3)
-                .foregroundStyle(PLATokens.Colors.chartLine)
+                .foregroundStyle(PLATokens.Colors.accent)
             Text("Autentikasi untuk melihat grafik tren pengeluaran harian.")
                 .font(.caption)
-                .foregroundStyle(PLATokens.Colors.obsidianMutedText)
+                .foregroundStyle(PLATokens.Colors.textSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
     }
@@ -578,12 +578,12 @@ struct PLAChartHeroCard: View {
     private var emptyChartPlaceholder: some View {
         VStack(alignment: .leading, spacing: PLATokens.Spacing.sm) {
             Rectangle()
-                .fill(PLATokens.Colors.chartLine.opacity(0.4))
+                .fill(PLATokens.Colors.accent.opacity(0.35))
                 .frame(height: 2)
                 .padding(.top, 22)
             Text("Belum ada pengeluaran tercatat pada rentang \(selectedRange.label.lowercased()).")
                 .font(.caption)
-                .foregroundStyle(PLATokens.Colors.obsidianMutedText)
+                .foregroundStyle(PLATokens.Colors.textSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
     }
@@ -600,11 +600,11 @@ struct PLAChartHeroCard: View {
             ZStack(alignment: .topLeading) {
                 // Pure flat 2D solid area fill (zero gradient per DESIGN.md)
                 fillPath
-                    .fill(PLATokens.Colors.chartLineDeep.opacity(0.16))
+                    .fill(PLATokens.Colors.accent.opacity(0.12))
 
                 linePath
                     .stroke(
-                        PLATokens.Colors.chartLine,
+                        PLATokens.Colors.accent,
                         style: StrokeStyle(lineWidth: 2.5, lineCap: .square, lineJoin: .miter)
                     )
 
@@ -614,14 +614,14 @@ struct PLAChartHeroCard: View {
                         p.move(to: CGPoint(x: pt.x, y: pt.y))
                         p.addLine(to: CGPoint(x: pt.x, y: h))
                     }
-                    .stroke(PLATokens.Colors.chartLine.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .stroke(PLATokens.Colors.accent.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
 
                     Rectangle()
-                        .fill(Color.white)
+                        .fill(PLATokens.Colors.surface)
                         .frame(width: 9, height: 9)
                         .overlay(
                             Rectangle()
-                                .stroke(PLATokens.Colors.primaryBlue, lineWidth: 2)
+                                .stroke(PLATokens.Colors.accent, lineWidth: 2.5)
                         )
                         .position(pt)
                 }
@@ -648,7 +648,7 @@ struct PLAChartHeroCard: View {
             HStack(spacing: 0) {
                 ForEach(0..<25, id: \.self) { tick in
                     Rectangle()
-                        .fill(tick % 6 == 0 ? Color.white.opacity(0.55) : Color.white.opacity(0.20))
+                        .fill(tick % 6 == 0 ? PLATokens.Colors.textSecondary.opacity(0.50) : PLATokens.Colors.border)
                         .frame(width: 1, height: tick % 6 == 0 ? 8 : 4)
                     if tick < 24 {
                         Spacer(minLength: 0)
@@ -659,7 +659,7 @@ struct PLAChartHeroCard: View {
                 ForEach(labelIndices, id: \.self) { idx in
                     Text(points[idx].axisLabel)
                         .font(.caption2.weight(idx == activeIndex ? .bold : .medium))
-                        .foregroundStyle(idx == activeIndex ? Color.white : PLATokens.Colors.obsidianMutedText)
+                        .foregroundStyle(idx == activeIndex ? PLATokens.Colors.textPrimary : PLATokens.Colors.textSecondary)
                         .monospacedDigit()
                     if idx != labelIndices.last {
                         Spacer(minLength: 0)

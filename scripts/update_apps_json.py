@@ -16,7 +16,7 @@ def main() -> None:
     parser.add_argument("--min-os", default="17.0")
     parser.add_argument(
         "--notes",
-        default="Rilis Personal Life Assistant v3.0.0: perombakan total antarmuka ke Flat Design 2D (palet #1A1A1A, #4A4A4A, #0066FF, #FFFFFF plus dark mode charcoal tanpa #000000, sudut geometris tajam 0-4 pt, garis border 1 pt konsisten, navigasi bawah datar berindikator aksen atas, tanpa gradasi maupun blur glassmorphism).",
+        default="Rilis Personal Life Assistant v3.0.1: perbaikan warna kartu grafik Pengeluaran Harian agar adaptif mengikuti Light Mode (putih #FFFFFF dengan teks #1A1A1A dan garis aksen #0066FF) maupun Dark Mode (charcoal #1A1A1A).",
     )
     args = parser.parse_args()
 
