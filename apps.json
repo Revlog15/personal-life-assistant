@@ -19,6 +19,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "3.0.1",
+          "buildVersion": "34",
+          "date": "2026-12-01",
+          "localizedDescription": "fix(ui): make spending chart card adaptive in Light and Dark mode (v3.0.1)",
+          "downloadURL": "https://github.com/Revlog15/personal-life-assistant/releases/download/v3.0.1/PLAApp-3.0.1.ipa",
+          "size": 3755917,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "3.0.0",
           "buildVersion": "32",
           "date": "2026-12-01",
@@ -127,7 +136,7 @@
           "minOSVersion": "17.0"
         }
       ],
-      "downloadURL": "https://github.com/Revlog15/personal-life-assistant/releases/download/v3.0.0/PLAApp-3.0.0.ipa"
+      "downloadURL": "https://github.com/Revlog15/personal-life-assistant/releases/download/v3.0.1/PLAApp-3.0.1.ipa"
     }
   ],
   "news": []
